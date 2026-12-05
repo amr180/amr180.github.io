@@ -149,6 +149,9 @@ padding:.3rem .75rem;border-radius:999px;transition:all .18s;white-space:nowrap}
 body,header,section,article,.tag,.btn-ico{transition:background-color .3s,border-color .3s,color .3s}
 
 [x-cloak]{display:none!important}
+/* header: keep anchored sections clear of the fixed bar */
+section[id]{scroll-margin-top:64px}
+header .nl{padding:.35rem 0;white-space:nowrap}
 </style>
 </head>
 
@@ -167,14 +170,12 @@ body,header,section,article,.tag,.btn-ico{transition:background-color .3s,border
 </aside>
 
 <!-- ═══ NAV ═══ -->
-<header class="fixed inset-x-0 top-0 z-50 transition-all duration-300"
-        :class="sc?'bg-[var(--navbg)] backdrop-blur-md border-b border-[var(--border)] shadow-lg shadow-black/20':''">
-    <nav class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between" aria-label="Main navigation">
-        <a href="#hero" class="flex items-center gap-2 ">
-            <span><img src="./images/image (1).png" alt="logo Image" class="w-24 h-16 border rounded-2xl border-[var(--border)]" /></span>
-        </a>
+<header class="fixed inset-x-0 top-0 z-50 transition-all duration-300" @keydown.escape.window="mm=false"
+        :class="(sc||mm)?'bg-[var(--navbg)] backdrop-blur-md border-b border-[var(--border)] shadow-lg shadow-black/20':''">
+    <nav class="max-w-6xl mx-auto px-4 sm:px-6 h-16 grid grid-cols-[auto_1fr_auto] items-center gap-4" aria-label="Main navigation">
+        <a href="#hero" class="flex items-center" aria-label="Amr Ahmed Hamam - home"><img src="./images/logo.png" alt="Amr Ahmed Hamam logo" class="h-11 w-auto rounded-xl bg-white px-2 py-1 border border-[var(--border)] shadow-sm object-contain" /></a>
 
-        <ul class="hidden lg:flex items-center gap-6 text-sm font-medium" role="list">
+        <ul class="hidden lg:flex items-center justify-center gap-7 text-sm font-medium" role="list">
             <li><a href="#about" class="nl" :class="s==='about'?'on':''">About</a></li>
             <li><a href="#skills" class="nl" :class="s==='skills'?'on':''">Tech Stack</a></li>
             <li><a href="#work" class="nl" :class="s==='work'?'on':''">Projects</a></li>
@@ -183,7 +184,7 @@ body,header,section,article,.tag,.btn-ico{transition:background-color .3s,border
             <li><a href="#contact" class="nl" :class="s==='contact'?'on':''">Contact</a></li>
         </ul>
 
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center justify-end gap-2.5 col-start-3">
             <div class="relative hidden sm:block" @click.outside="palOpen=false">
                 <button @click="palOpen=!palOpen" :aria-expanded="palOpen" aria-label="Color palette" title="Color palette" class="btn-ico w-9 h-9 flex items-center justify-center rounded-full border border-[var(--border-strong)] hover:bg-[var(--accent-soft)]">
                     <svg x-show="!palOpen" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828L13 15.656" /></svg>
@@ -212,7 +213,7 @@ body,header,section,article,.tag,.btn-ico{transition:background-color .3s,border
             </button>
         </div>
     </nav>
-    <div x-show="mm" x-cloak class="lg:hidden bg-[var(--bg)] border-t border-[var(--border)]">
+    <div x-show="mm" x-cloak x-transition.opacity.duration.150ms class="lg:hidden bg-[var(--navbg)] backdrop-blur-md border-t border-[var(--border)] shadow-xl shadow-black/20">
         <ul class="flex flex-col px-6 py-5 gap-4 text-sm font-medium" role="list">
             <li><a href="#about" @click="mm=false" class="block text-[var(--text-2)] hover:text-[var(--accent)]">About</a></li>
             <li><a href="#skills" @click="mm=false" class="block text-[var(--text-2)] hover:text-[var(--accent)]">Tech Stack</a></li>
@@ -462,6 +463,16 @@ function runCount(el) {
   }, { threshold: 0.4 });
   io.observe(el);
 }
+
+/* Email links: open Gmail compose on desktop, keep native mailto (Gmail app) on phones */
+document.addEventListener('click', function (e) {
+  const a = e.target.closest('a[href^="mailto:"]');
+  if (!a) return;
+  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
+  e.preventDefault();
+  const to = a.getAttribute('href').replace('mailto:', '').split('?')[0];
+  window.open('https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to) + '&su=' + encodeURIComponent('Hello Amr'), '_blank', 'noopener');
+});
 
 function app() {
   return {
